@@ -88,14 +88,15 @@ for (const auto& vmdPath : vmdPaths)
 
 // Update animation(animation loop).
 {
-	// Update bone animation.
+	// Update animation.
 	mmdModel->BeginAnimation();
-	vmdAnim->Evaluate((float)animTime * 30.0f);
-	mmdModel->UpdateAnimation();
+	// vmdAnim->Evaluate((float)animTime * 30.0f);
+	// mmdModel->UpdateMorphAnimation(1.0f / 60.0f);
+	// mmdModel->UpdateNodeAnimation(false);
+	// mmdModel->UpdatePhysicsAnimation();
+	// mmdModel->UpdateNodeAnimation(true);
+	mmdModel->UpdateAllAnimation(vmdAnim.get(), (float)animTime * 30.0f, 1.0f / 60.0f);
 	mmdModel->EndAnimation();
-
-	// Update physics animation.
-	mmdModel->UpdatePhysics(1.0f / 60.0f);
 
 	// Update vertex.
 	mmdModel->Update();
@@ -112,10 +113,17 @@ Reflecting the physical animation immediately may cause the model to be destroye
 
 The animation loop looks like the following.
 
+1. Updates morph, node, and physics animation at once. `mmdModel->UpdateAllAnimation()`
+2. Update vertices. `mmdModel->Update()`
+
+or
+
 1. Evaluate VMD animation. `vmdAnim->Evaluate()`
-2. Update MMD node. `mmdModel->UpdateAnimation()`
-3. Update physical animation. `mmdModel->UpdatePhysics()`
-4. Update vertices. `mmdModel->Update()`
+2. Update morph animation. `mmdModel->UpdateMorphAnimation()`
+3. Update node animation. `mmdModel->UpdateNodeAnimation(false)`
+4. Update physics animation. `mmdModel->UpdatePhysicsAnimation()`
+5. Update node animation after physics simulation. `mmdModel->UpdateNodeAnimation(true)`
+6. Update vertices. `mmdModel->Update()`
 
 ## Get updated vertices
 
